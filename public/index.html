@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jurinex Drafting Test Lab · Tuebiluf AI</title>
+<link rel="icon" href="brand/jurinex-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img class="logo-light" src="brand/jurinex-logo.png" alt="Jurinex">
+    <img class="logo-dark" src="brand/jurinex-logo-dark.png" alt="Jurinex">
+    <span class="sep"></span><span class="app">Drafting Test Lab</span>
+  </div>
+  <nav>
+    <span class="by"><span>by</span><img class="logo-light" src="brand/tuebiluf-logo.png" alt="Tuebiluf AI"><img class="logo-dark" src="brand/tuebiluf-logo-dark.png" alt="Tuebiluf AI"></span>
+    <button class="ghost on" id="tabLab">Lab</button>
+    <button class="ghost" id="tabHist">History</button>
+    <button class="ghost" id="openSet" aria-label="Settings">Settings</button>
+  </nav>
+</header>
+
+<div class="shell" id="lab">
+  <aside class="rail" aria-label="Steps">
+    <a href="#s1" data-step="1"><span class="dot">1</span><span><b>Case files</b><small id="r1">Optional upload</small></span></a>
+    <a href="#s2" data-step="2"><span class="dot">2</span><span><b>Drafting instruction</b><small id="r2">Write or auto-generate</small></span></a>
+    <a href="#s3" data-step="3"><span class="dot">3</span><span><b>Drafts</b><small id="r3">Jurinex + 3 models</small></span></a>
+    <a href="#s4" data-step="4"><span class="dot">4</span><span><b>Scorecard</b><small id="r4">Blind judging</small></span></a>
+    <div class="note">Drafts are shuffled and relabelled A–D before judging, so no judge knows which one is Jurinex.</div>
+  </aside>
+
+  <main>
+    <!-- 1 -->
+    <section class="card" id="s1">
+      <header><div><div class="step-n">Step 1</div><h2>Case files</h2><p>Upload every document the draft should be based on: brief, FIR, chargesheet, orders, agreements, notices, exhibits. Add several at once, label each one and put them in order. Text is read on this computer; only the text is sent to the AI models.</p></div></header>
+      <div class="body">
+        <div id="fileArea" hidden></div>
+        <div id="dropArea">
+          <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload case files">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 14l3-3 3 3"/></svg>
+            <b>Drop files here or click to browse</b>
+            <span>Several at once · PDF, Word (.docx) or text (.txt, .md) · up to 50 MB each, 40 files per case · scanned PDFs need OCR first</span>
+          </div>
+          <input type="file" id="fileIn" multiple accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+        </div>
+        <div class="status" id="docStatus" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="card" id="s2">
+      <header><div><div class="step-n">Step 2</div><h2>Drafting instruction</h2><p>Choose the side you act for and the draft you need, then generate the exact instruction every model receives. Give Jurinex the same text with <b>Copy for Jurinex</b>.</p></div></header>
+      <div class="body grid">
+        <div class="sug" id="sugPanel">
+          <div class="sug-top">
+            <div class="role-pick"><label for="role">Acting for</label><select id="role" aria-describedby="roleSub"></select><small class="status" id="roleSub"></small></div>
+            <div class="sug-cats"><div class="lbl" id="sugLbl">Suggested drafts</div><div class="chips cats" id="cats" role="group" aria-labelledby="sugLbl"></div></div>
+            <button type="button" class="sm" id="sugBtn" disabled>Suggest from case files</button>
+          </div>
+          <div id="caseInfo"></div>
+          <ul class="sug-list" id="sugList" aria-label="Suggested drafts"></ul>
+          <div class="row" style="justify-content:space-between"><span class="status" id="sugStatus"></span><span id="selDraft"></span></div>
+        </div>
+        <div class="grid g4">
+          <div><label for="dtype">Document to draft</label><select id="dtype"><option value="auto">Auto-detect</option></select><input id="dtypeOther" placeholder="Type the document you need" style="margin-top:6px" hidden></div>
+          <div><label for="jur">Jurisdiction</label><input id="jur" placeholder="India – Maharashtra"></div>
+          <div><label for="genModel">Instruction written by</label><select id="genModel"></select></div>
+          <div><label for="guide">Extra guidance (optional)</label><input id="guide" placeholder="Favour the disclosing party"></div>
+        </div>
+        <div class="grid g4 lang-row">
+          <div><label for="outLang">Output language of the draft</label><select id="outLang" aria-describedby="langInfo"></select></div>
+          <div><label for="langMode">Language mode</label><select id="langMode"><option value="only">Only this language</option><option value="bi">Bilingual: English + this language</option></select></div>
+          <div class="lang-span" id="langInfo"></div>
+        </div>
+        <div class="grid g4 lang-row" id="srcRow" hidden>
+          <div><label for="srcMode">Case files in Indian languages</label><select id="srcMode"><option value="verbatim">Quote original + translation</option><option value="translate">Translate; keep names and numbers exact</option></select></div>
+          <div style="align-self:end"><label class="switch"><input type="checkbox" id="judgeSrc"> Judges check drafts against the original files</label></div>
+          <div class="lang-span lang-info" id="srcInfo"></div>
+        </div>
+        <div class="row">
+          <button class="primary" id="genPrompt" disabled>Generate instruction from case files</button>
+          <span class="status" id="promptStatus">Upload a document to generate, or type the instruction below.</span>
+        </div>
+        <div id="chunkBar"></div>
+        <div class="costline" id="instrCost"></div>
+        <div><label for="prompt">Instruction</label>
+          <textarea id="prompt" dir="auto" class="instr" rows="10" placeholder="Draft a mutual non-disclosure agreement between a Bengaluru SaaS start-up and a Mumbai-based logistics company evaluating a pilot. Term 2 years, confidentiality survives 3 years, arbitration seated in Mumbai."></textarea></div>
+        <div id="missing"></div>
+        <div class="row" style="justify-content:space-between">
+          <label class="switch"><input type="checkbox" id="attachDoc"> Also send the full text of all case files with the instruction</label>
+          <div class="row"><span class="status" id="promptMeta"></span><button id="copyJx" class="red">Copy for Jurinex</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="card" id="s3">
+      <header><div><div class="step-n">Step 3</div><h2>Drafts</h2><p>Paste Jurinex's draft, pick a model for each provider, then generate. You can edit any draft before scoring.</p></div>
+        <div class="row"><span class="status" id="runCost"></span><button class="primary" id="genBtn">Generate drafts</button></div></header>
+      <div class="body"><div id="estimate"></div><div class="drafts" id="drafts"></div></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="card" id="s4">
+      <header><div><div class="step-n">Step 4</div><h2>Scorecard</h2><p>12 criteria, weighted to 100. Each ticked judge scores every draft blind; scores are averaged.</p></div>
+        <div class="row"><span class="lbl" style="margin:0">Judges</span><span class="row" id="judgeBoxes"></span><span class="status" id="judgeEst"></span><button class="red" id="judgeBtn">Score drafts</button></div></header>
+      <div class="cite-row" id="citeRow"><label class="switch"><input type="checkbox" id="citeOn"> Check citations before judging</label>
+        <select id="citeBy" aria-label="How to verify cases"><option value="gemini">Cases: Gemini + Google Search</option><option value="claude">Cases: Claude + web search</option><option value="gpt">Cases: GPT + web search</option><option value="gemini-nosearch">Cases: Gemini, no web search (cheaper, less reliable)</option><option value="none">Sections only (no case check)</option></select>
+        <span class="status" id="citeEst"></span></div>
+      <div class="body" id="results"><div class="empty">The ranking, criterion scores and Jurinex's improvement points appear here.</div></div>
+    </section>
+  </main>
+</div>
+
+<div class="shell" id="hist" hidden style="grid-template-columns:minmax(0,1fr)">
+  <section class="card" id="gapCard"><header><div><h2>Gap report for the product team</h2><p>What Jurinex misses most often against the other models, across the runs below. Tick runs in the table to narrow it down.</p></div>
+    <div class="row"><label class="lbl" for="gapBy" style="margin:0">Group by</label><select id="gapBy"><option value="draft">Draft type</option><option value="role">Role</option><option value="language">Language</option></select><button id="gapCsv">Download CSV</button><button id="gapPdf" class="red">PDF report</button></div></header><div class="body" id="gapBody"></div></section>
+  <section class="card"><header><div><h2>Past runs</h2><p>Saved in the <code>runs</code> folder next to the server. API keys are never saved.</p></div></header><div class="body" id="histBody"></div></section>
+</div>
+
+<footer>
+  <span>Jurinex Drafting Test Lab · runs on this computer only</span>
+  <span class="row" style="gap:10px">Built by <img class="logo-light" src="brand/tuebiluf-logo.png" alt="Tuebiluf AI"><img class="logo-dark" src="brand/tuebiluf-logo-dark.png" alt="Tuebiluf AI"> Tuebiluf Ai Pvt Ltd</span>
+</footer>
+
+<dialog id="set">
+  <form method="dialog" id="setForm">
+    <div class="dh"><h2>Settings</h2><button value="cancel" class="ghost sm" formnovalidate aria-label="Close">Close</button></div>
+    <div class="db">
+      <div class="sect"><h3>API keys and models</h3>
+        <p class="sum">Keys stay in this browser and go only to your local server. A key in <code>.env</code> is used when a field is blank. Model lists are one ID per line; <b>Load live list</b> fetches what your key can use.</p>
+        <div id="provFields"></div></div>
+      <div class="sect"><h3>Prices for the cost calculator</h3>
+        <div class="grid g2" style="margin-bottom:10px"><div><label for="usdInr">Rupees per US dollar</label><input id="usdInr" type="number" step="0.01" min="1"></div><div><label for="jxInr">Jurinex cost per draft in ₹ (optional, for comparison)</label><input id="jxInr" type="number" step="0.01" min="0"></div></div>
+        <div class="scroll"><table class="prices"><thead><tr><th>Model</th><th>Input US$ per 1M tokens</th><th>Output US$ per 1M tokens</th></tr></thead><tbody id="priceRows"></tbody></table></div>
+        <div class="row" style="margin-top:8px"><button type="button" class="sm" id="rstPrice">Reset to default prices</button><span class="sum" id="priceNote"></span></div></div>
+      <div class="sect"><h3>Rubric weights</h3><div id="rubricFields"></div><p class="sum" id="rubSum"></p></div>
+      <div class="sect"><h3>Drafting system prompt</h3><textarea id="sysPrompt" rows="5" placeholder="Leave blank to use the built-in senior drafting counsel prompt."></textarea></div>
+    </div>
+    <div class="df"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="save" id="saveSet">Save settings</button></div>
+  </form>
+</dialog>
+
+<dialog id="reader" class="reader">
+  <div class="dh"><h2 id="readTitle">Draft</h2><div class="row"><button class="sm" id="readCopy">Copy</button><button class="sm ghost" id="readClose">Close</button></div></div>
+  <div class="db" id="readBody"></div>
+</dialog>
+<dialog id="dl">
+  <form method="dialog" id="dlForm">
+    <div class="dh"><h2 id="dlTitle">Download draft</h2><button value="cancel" class="ghost sm" formnovalidate>Close</button></div>
+    <div class="db">
+      <p class="sum" style="margin-top:0">A4 page, Times New Roman, justified text, centred bold cause title and headings, numbered paragraphs kept with hanging indents, wider left margin for binding, and page numbers. Your choices are remembered.</p>
+      <div class="grid g4" style="margin:14px 0">
+        <div><label for="dlFont">Font size</label><select id="dlFont"><option value="12">12 pt</option><option value="13">13 pt</option><option value="14">14 pt</option></select></div>
+        <div><label for="dlSpace">Line spacing</label><select id="dlSpace"><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">Double</option></select></div>
+        <div><label for="dlLeft">Left margin</label><select id="dlLeft"><option value="1.5">1.5 in</option><option value="1.75">1.75 in</option><option value="2">2 in</option></select></div>
+        <div><label for="dlOther">Other margins</label><select id="dlOther"><option value="0.75">0.75 in</option><option value="1">1 in</option></select></div>
+      </div>
+      <div class="row" style="margin-bottom:12px"><label class="switch"><input type="checkbox" id="dlPages"> Page numbers (Page 1 of N)</label><label class="switch"><input type="checkbox" id="dlSig"> Add place, date and advocate signature block</label></div>
+      <div class="grid g2" id="dlSigFields">
+        <div><label for="dlAdv">Advocate name</label><input id="dlAdv" placeholder="Left blank if empty"></div>
+        <div><label for="dlEnr">Enrolment no.</label><input id="dlEnr" placeholder="MAH/1234/2010"></div>
+        <div><label for="dlFor">Advocate for the</label><input id="dlFor" placeholder="Petitioner"></div>
+        <div><label for="dlPlace">Place</label><input id="dlPlace" placeholder="Mumbai"></div>
+        <div><label for="dlFirm">Firm / chamber (optional)</label><input id="dlFirm"></div>
+      </div>
+    </div>
+    <div class="df"><span class="status" id="dlStatus" style="margin-right:auto"></span><button type="button" id="dlPdf">PDF (print view)</button><button type="button" class="primary" id="dlDocx">Download Word (.docx)</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/mammoth.browser.min.js"></script>
+<script src="indic.js"></script>
+<script src="cites.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

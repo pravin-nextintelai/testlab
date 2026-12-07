@@ -1,0 +1,1 @@
+{ "name": "jurinex-test-lab", "version": "4.0.0", "private": true, "description": "Benchmark Jurinex legal drafts against Claude, GPT and Gemini with blind LLM judges", "scripts": { "start": "node server.js" }, "engines": { "node": ">=18" } }
