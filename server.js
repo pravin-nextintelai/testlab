@@ -567,7 +567,9 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });   // always pick up new versions after an update
   fs.createReadStream(file).pipe(res);
 });
-if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(`Jurinex Test Lab running at http://localhost:${PORT}`));
+// On Cloud Run (K_SERVICE is set) or when HOST is given, listen on that address; otherwise this computer only.
+const HOST = process.env.HOST || (process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1');
+if (require.main === module) server.listen(PORT, HOST, () => console.log(`Jurinex Test Lab running at http://${HOST === '127.0.0.1' ? 'localhost' : HOST}:${PORT}`));
 
 function send(res, code, obj) { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); }
 
